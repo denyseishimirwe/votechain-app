@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "76536530234",
+    "project_id": "votechain-app-3ab0d",
+    "storage_bucket": "votechain-app-3ab0d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:76536530234:android:2b8b7ac27fdccf20d2fc03",
+        "android_client_info": {
+          "package_name": "com.votechain.votechain"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "76536530234-r296lql2n5hs7131idv1qmfn2jg3hi5o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyClV393LgNtIZmdeSXlI4YvqIgafd2gZ3g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "76536530234-r296lql2n5hs7131idv1qmfn2jg3hi5o.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "76536530234-tff4n2p5ff66iu7701b06p70t15u0tef.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.votechain.votechain"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
