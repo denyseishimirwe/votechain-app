@@ -8,7 +8,7 @@ class ElectionResultsCubit extends Cubit<ElectionResultsState> {
   final String electionId;
 
   ElectionResultsCubit({required this.electionId})
-      : super(const ElectionResultsLoading()) {
+    : super(const ElectionResultsLoading()) {
     loadResults();
   }
 
@@ -45,11 +45,13 @@ class ElectionResultsCubit extends Cubit<ElectionResultsState> {
 
       final tally = tallyVotes(votes, candidates);
 
-      emit(ElectionResultsLoaded(
-        results: tally,
-        totalVotes: votes.length,
-        electionStatus: status,
-      ));
+      emit(
+        ElectionResultsLoaded(
+          results: tally,
+          totalVotes: votes.length,
+          electionStatus: status,
+        ),
+      );
     } catch (e) {
       emit(ElectionResultsError(e.toString()));
     }
@@ -61,9 +63,7 @@ class ElectionResultsCubit extends Cubit<ElectionResultsState> {
     List<VoteModel> votes,
     List<CandidateModel> candidates,
   ) {
-    final counts = <String, int>{
-      for (final c in candidates) c.candidateId: 0,
-    };
+    final counts = <String, int>{for (final c in candidates) c.candidateId: 0};
 
     for (final vote in votes) {
       if (counts.containsKey(vote.candidateId)) {
@@ -72,10 +72,12 @@ class ElectionResultsCubit extends Cubit<ElectionResultsState> {
     }
 
     return candidates
-        .map((c) => CandidateResult(
-              candidate: c,
-              voteCount: counts[c.candidateId] ?? 0,
-            ))
+        .map(
+          (c) => CandidateResult(
+            candidate: c,
+            voteCount: counts[c.candidateId] ?? 0,
+          ),
+        )
         .toList()
       ..sort((a, b) => b.voteCount.compareTo(a.voteCount));
   }

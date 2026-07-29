@@ -5,9 +5,7 @@ import 'presentation/admin/view/admin_dashboard_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
 
@@ -37,6 +35,10 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
+      // TODO: remove once Auth is merged — see PROJECT_CONTEXT.md
+      // Replace with role-based routing: LoginPage() as home, then navigate
+      // to AdminDashboardPage / voter / auditor based on Users/{uid}.role.
+      // Coordinate with Divine (Auth) before changing this.
       home: const AdminDashboardPage(),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/models/election_model.dart';
+import '../theme/admin_theme.dart';
 import '../bloc/admin_access_cubit.dart';
 import '../bloc/admin_access_state.dart';
 import '../bloc/dashboard_cubit.dart';
@@ -29,11 +30,12 @@ class _DashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Admin Dashboard'),
+      backgroundColor: AdminTheme.background,
+      appBar: adminAppBar(
+        title: 'Admin Dashboard',
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh, color: AdminTheme.textPrimary),
             tooltip: 'Refresh',
             onPressed: () => context.read<DashboardCubit>().loadElections(),
           ),
@@ -47,7 +49,10 @@ class _DashboardView extends StatelessWidget {
 
           if (accessState is AdminAccessDenied) {
             return const Center(
-              child: Text('You are not authorized to view this page.'),
+              child: Text(
+                'You are not authorized to view this page.',
+                style: AdminTheme.body,
+              ),
             );
           }
 
@@ -57,9 +62,7 @@ class _DashboardView extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: ElevatedButton.icon(
-                  icon: const Icon(Icons.add),
-                  label: const Text('Create Election'),
+                child: AdminPrimaryButton(
                   onPressed: () async {
                     await Navigator.push(
                       context,
@@ -72,14 +75,19 @@ class _DashboardView extends StatelessWidget {
                       context.read<DashboardCubit>().loadElections();
                     }
                   },
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.add, size: 18),
+                      SizedBox(width: 8),
+                      Text('Create Election'),
+                    ],
+                  ),
                 ),
               ),
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: Text(
-                  'Elections',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+                child: Text('ELECTIONS', style: AdminTheme.sectionLabel),
               ),
               Expanded(
                 child: BlocBuilder<DashboardCubit, DashboardState>(
@@ -93,11 +101,16 @@ class _DashboardView extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('Failed to load elections: ${state.message}'),
+                            Text(
+                              'Failed to load elections: ${state.message}',
+                              style: AdminTheme.mutedBody,
+                              textAlign: TextAlign.center,
+                            ),
                             const SizedBox(height: 8),
-                            ElevatedButton(
-                              onPressed: () =>
-                                  context.read<DashboardCubit>().loadElections(),
+                            AdminSecondaryButton(
+                              onPressed: () => context
+                                  .read<DashboardCubit>()
+                                  .loadElections(),
                               child: const Text('Retry'),
                             ),
                           ],
@@ -111,13 +124,16 @@ class _DashboardView extends StatelessWidget {
                           child: Text(
                             'No elections yet.\nTap "Create Election" to get started.',
                             textAlign: TextAlign.center,
+                            style: AdminTheme.mutedBody,
                           ),
                         );
                       }
 
                       return ListView.separated(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
                         itemCount: state.elections.length,
                         separatorBuilder: (_, i) => const SizedBox(height: 8),
                         itemBuilder: (context, i) {
@@ -145,29 +161,10 @@ class _ElectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = switch (election.status) {
-      'live' => Colors.green,
-      'closed' => Colors.grey,
-      _ => Colors.orange, // draft
-    };
-
-    return Card(
-      child: ListTile(
-        title: Text(
-          election.title,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text(
-          'Ends: ${election.endDate.toString().split(' ')[0]}',
-        ),
-        trailing: Chip(
-          label: Text(
-            election.status.toUpperCase(),
-            style: const TextStyle(fontSize: 11, color: Colors.white),
-          ),
-          backgroundColor: statusColor,
-          padding: EdgeInsets.zero,
-        ),
+    return AdminCard(
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AdminTheme.cardRadius),
         onTap: () {
           Navigator.push(
             context,
@@ -179,6 +176,57 @@ class _ElectionCard extends StatelessWidget {
             ),
           );
         },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: AdminTheme.surfaceAlt,
+                    borderRadius: BorderRadius.circular(AdminTheme.badgeRadius),
+                    border: Border.all(color: AdminTheme.surfaceBorder),
+                  ),
+                  child: const Icon(
+                    Icons.how_to_vote_outlined,
+                    size: 18,
+                    color: AdminTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(election.title, style: AdminTheme.cardTitle),
+                ),
+                AdminStatusBadge(status: election.status),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Ends: ${election.endDate.toString().split(' ')[0]}',
+              style: AdminTheme.mutedBody,
+            ),
+            const SizedBox(height: 14),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: AdminPrimaryButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ElectionResultsPage(
+                        electionId: election.electionId,
+                        electionTitle: election.title,
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('View Results'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

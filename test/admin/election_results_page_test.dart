@@ -33,14 +33,17 @@ Widget _wrap(ElectionResultsState state) {
 
 void main() {
   group('ElectionResultsPage widget tests', () {
-    testWidgets('shows "No votes yet" empty state when totalVotes is 0',
-        (tester) async {
+    testWidgets('shows "No votes yet" empty state when totalVotes is 0', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        _wrap(const ElectionResultsLoaded(
-          results: [],
-          totalVotes: 0,
-          electionStatus: 'live',
-        )),
+        _wrap(
+          const ElectionResultsLoaded(
+            results: [],
+            totalVotes: 0,
+            electionStatus: 'live',
+          ),
+        ),
       );
 
       await tester.pump();
@@ -56,28 +59,34 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
-    testWidgets('shows Close Election button when election is live',
-        (tester) async {
+    testWidgets('shows Close Election button when election is live', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        _wrap(const ElectionResultsLoaded(
-          results: [],
-          totalVotes: 0,
-          electionStatus: 'live',
-        )),
+        _wrap(
+          const ElectionResultsLoaded(
+            results: [],
+            totalVotes: 0,
+            electionStatus: 'live',
+          ),
+        ),
       );
 
       await tester.pump();
       expect(find.text('Close Election'), findsOneWidget);
     });
 
-    testWidgets('does not show Close Election button when election is closed',
-        (tester) async {
+    testWidgets('does not show Close Election button when election is closed', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        _wrap(const ElectionResultsLoaded(
-          results: [],
-          totalVotes: 0,
-          electionStatus: 'closed',
-        )),
+        _wrap(
+          const ElectionResultsLoaded(
+            results: [],
+            totalVotes: 0,
+            electionStatus: 'closed',
+          ),
+        ),
       );
 
       await tester.pump();

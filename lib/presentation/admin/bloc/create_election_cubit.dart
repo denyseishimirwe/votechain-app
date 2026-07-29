@@ -28,16 +28,17 @@ class CreateElectionCubit extends Cubit<CreateElectionState> {
     try {
       final adminId = FirebaseAuth.instance.currentUser?.uid ?? 'test-admin-1';
 
-      final electionRef =
-          await FirebaseFirestore.instance.collection('Elections').add({
-        'title': title,
-        'description': description,
-        'startDate': startDate.toIso8601String(),
-        'endDate': endDate.toIso8601String(),
-        'status': 'live',
-        'ballotType': 'single',
-        'createdByAdminId': adminId,
-      });
+      final electionRef = await FirebaseFirestore.instance
+          .collection('Elections')
+          .add({
+            'title': title,
+            'description': description,
+            'startDate': startDate.toIso8601String(),
+            'endDate': endDate.toIso8601String(),
+            'status': 'live',
+            'ballotType': 'single',
+            'createdByAdminId': adminId,
+          });
 
       for (final name in candidateNames) {
         if (name.trim().isEmpty) continue;
@@ -45,11 +46,7 @@ class CreateElectionCubit extends Cubit<CreateElectionState> {
             .collection('Elections')
             .doc(electionRef.id)
             .collection('Candidates')
-            .add({
-          'name': name,
-          'photoUrl': '',
-          'manifesto': '',
-        });
+            .add({'name': name, 'photoUrl': '', 'manifesto': ''});
       }
 
       emit(CreateElectionSuccess());

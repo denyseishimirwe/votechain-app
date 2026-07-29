@@ -22,16 +22,19 @@ void main() {
     );
 
     VoteModel makeVote(String candidateId) => VoteModel(
-          voteId: 'v-${candidateId}_${DateTime.now().microsecondsSinceEpoch}',
-          electionId: 'election-1',
-          candidateId: candidateId,
-          encryptedBallot: 'hash',
-          receiptHash: 'receipt',
-          timestamp: DateTime.now(),
-        );
+      voteId: 'v-${candidateId}_${DateTime.now().microsecondsSinceEpoch}',
+      electionId: 'election-1',
+      candidateId: candidateId,
+      encryptedBallot: 'hash',
+      receiptHash: 'receipt',
+      timestamp: DateTime.now(),
+    );
 
     test('returns zero counts for all candidates when there are no votes', () {
-      final results = ElectionResultsCubit.tallyVotes([], [candidateA, candidateB]);
+      final results = ElectionResultsCubit.tallyVotes([], [
+        candidateA,
+        candidateB,
+      ]);
 
       expect(results.length, 2);
       expect(results.every((r) => r.voteCount == 0), isTrue);
@@ -44,11 +47,17 @@ void main() {
         makeVote('cand-b'),
       ];
 
-      final results = ElectionResultsCubit.tallyVotes(
-          votes, [candidateA, candidateB]);
+      final results = ElectionResultsCubit.tallyVotes(votes, [
+        candidateA,
+        candidateB,
+      ]);
 
-      final alice = results.firstWhere((r) => r.candidate.candidateId == 'cand-a');
-      final bob = results.firstWhere((r) => r.candidate.candidateId == 'cand-b');
+      final alice = results.firstWhere(
+        (r) => r.candidate.candidateId == 'cand-a',
+      );
+      final bob = results.firstWhere(
+        (r) => r.candidate.candidateId == 'cand-b',
+      );
 
       expect(alice.voteCount, 2);
       expect(bob.voteCount, 1);
@@ -61,24 +70,29 @@ void main() {
         makeVote('cand-a'),
       ];
 
-      final results = ElectionResultsCubit.tallyVotes(
-          votes, [candidateA, candidateB]);
+      final results = ElectionResultsCubit.tallyVotes(votes, [
+        candidateA,
+        candidateB,
+      ]);
 
       expect(results.first.candidate.candidateId, 'cand-b');
       expect(results.last.candidate.candidateId, 'cand-a');
     });
 
     test('ignores votes with unknown candidateId', () {
-      final votes = [
-        makeVote('cand-a'),
-        makeVote('unknown-id'),
-      ];
+      final votes = [makeVote('cand-a'), makeVote('unknown-id')];
 
-      final results = ElectionResultsCubit.tallyVotes(
-          votes, [candidateA, candidateB]);
+      final results = ElectionResultsCubit.tallyVotes(votes, [
+        candidateA,
+        candidateB,
+      ]);
 
-      final alice = results.firstWhere((r) => r.candidate.candidateId == 'cand-a');
-      final bob = results.firstWhere((r) => r.candidate.candidateId == 'cand-b');
+      final alice = results.firstWhere(
+        (r) => r.candidate.candidateId == 'cand-a',
+      );
+      final bob = results.firstWhere(
+        (r) => r.candidate.candidateId == 'cand-b',
+      );
 
       expect(alice.voteCount, 1);
       expect(bob.voteCount, 0);

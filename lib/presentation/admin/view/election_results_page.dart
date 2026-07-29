@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/election_results_cubit.dart';
 import '../bloc/election_results_state.dart';
+import '../theme/admin_theme.dart';
 
 class ElectionResultsPage extends StatelessWidget {
   final String electionId;
@@ -32,23 +33,23 @@ class ElectionResultsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(electionTitle),
+      backgroundColor: AdminTheme.background,
+      appBar: adminAppBar(
+        title: electionTitle,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh, color: AdminTheme.textPrimary),
             tooltip: 'Refresh results',
-            onPressed: () =>
-                context.read<ElectionResultsCubit>().loadResults(),
+            onPressed: () => context.read<ElectionResultsCubit>().loadResults(),
           ),
         ],
       ),
       body: BlocConsumer<ElectionResultsCubit, ElectionResultsState>(
         listener: (context, state) {
           if (state is ElectionResultsError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Error: ${state.message}')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Error: ${state.message}')));
           }
         },
         builder: (context, state) {
@@ -63,9 +64,9 @@ class ElectionResultsView extends StatelessWidget {
                 children: [
                   const Icon(Icons.error_outline, size: 48, color: Colors.red),
                   const SizedBox(height: 12),
-                  Text('Failed to load results', style: Theme.of(context).textTheme.titleMedium),
+                  Text('Failed to load results', style: AdminTheme.cardTitle),
                   const SizedBox(height: 8),
-                  ElevatedButton(
+                  AdminSecondaryButton(
                     onPressed: () =>
                         context.read<ElectionResultsCubit>().loadResults(),
                     child: const Text('Retry'),
@@ -92,15 +93,10 @@ class ElectionResultsView extends StatelessWidget {
                       padding: const EdgeInsets.all(16.0),
                       child: SizedBox(
                         width: double.infinity,
-                        child: OutlinedButton.icon(
+                        child: AdminDangerButton(
                           icon: const Icon(Icons.lock_outline),
-                          label: const Text('Close Election'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.red,
-                            side: const BorderSide(color: Colors.red),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                          ),
                           onPressed: () => _confirmClose(context),
+                          child: const Text('Close Election'),
                         ),
                       ),
                     ),
@@ -130,8 +126,7 @@ class ElectionResultsView extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child:
-                const Text('Close', style: TextStyle(color: Colors.red)),
+            child: const Text('Close', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -151,24 +146,27 @@ class _StatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLive = status == 'live';
+    final bgColor = isLive
+        ? AdminTheme.statusLive.withValues(alpha: 0.15)
+        : AdminTheme.statusClosed.withValues(alpha: 0.15);
+    final textColor = isLive ? AdminTheme.statusLive : AdminTheme.statusClosed;
+
     return Container(
       width: double.infinity,
-      color: isLive ? Colors.green.shade100 : Colors.grey.shade200,
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(AdminTheme.badgeRadius),
+        border: Border.all(color: textColor.withValues(alpha: 0.5)),
+      ),
       child: Row(
         children: [
-          Icon(
-            isLive ? Icons.circle : Icons.lock,
-            size: 12,
-            color: isLive ? Colors.green : Colors.grey,
-          ),
+          Icon(isLive ? Icons.circle : Icons.lock, size: 12, color: textColor),
           const SizedBox(width: 8),
           Text(
             isLive ? 'Election is LIVE' : 'Election is CLOSED',
-            style: TextStyle(
-              color: isLive ? Colors.green.shade800 : Colors.grey.shade700,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(color: textColor, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -188,23 +186,17 @@ class _EmptyVotesState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.how_to_vote_outlined,
-              size: 64, color: Colors.grey.shade400),
-          const SizedBox(height: 16),
-          Text(
-            'No votes yet',
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(color: Colors.grey.shade600),
+          Icon(
+            Icons.how_to_vote_outlined,
+            size: 64,
+            color: AdminTheme.textMuted,
           ),
+          const SizedBox(height: 16),
+          const Text('No votes yet', style: AdminTheme.cardTitle),
           const SizedBox(height: 8),
-          Text(
+          const Text(
             'Results will appear here once voters submit their ballots.',
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: Colors.grey.shade500),
+            style: AdminTheme.mutedBody,
             textAlign: TextAlign.center,
           ),
         ],
@@ -220,58 +212,87 @@ class _ResultsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final topVoteCount = state.results.isEmpty
+        ? 0
+        : state.results.first.voteCount;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(
           'Total votes: ${state.totalVotes}',
-          style: Theme.of(context).textTheme.titleMedium,
+          style: AdminTheme.body.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 16),
-        ...state.results.map((r) {
+        ...state.results.asMap().entries.map((entry) {
+          final index = entry.key;
+          final r = entry.value;
           final pct = r.percentage(state.totalVotes);
-          return Card(
+          final progressColor = r.voteCount == topVoteCount && topVoteCount > 0
+              ? AdminTheme.primary
+              : AdminTheme.textMuted;
+
+          return AdminCard(
             margin: const EdgeInsets.only(bottom: 12),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          r.candidate.name,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 24,
+                            height: 24,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: AdminTheme.surfaceAlt,
+                              borderRadius: BorderRadius.circular(
+                                AdminTheme.badgeRadius,
+                              ),
+                              border: Border.all(
+                                color: AdminTheme.surfaceBorder,
+                              ),
+                            ),
+                            child: Text(
+                              '${index + 1}',
+                              style: AdminTheme.mutedBody.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              r.candidate.name,
+                              style: AdminTheme.cardTitle,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        '${r.voteCount} vote${r.voteCount == 1 ? '' : 's'}',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    value: pct,
-                    minHeight: 8,
-                    backgroundColor: Colors.grey.shade200,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${(pct * 100).toStringAsFixed(1)}%',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: Colors.grey.shade600),
-                  ),
-                ],
-              ),
+                    ),
+                    Text(
+                      '${r.voteCount} vote${r.voteCount == 1 ? '' : 's'}',
+                      style: AdminTheme.body,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                LinearProgressIndicator(
+                  value: pct,
+                  minHeight: 8,
+                  backgroundColor: AdminTheme.surfaceAlt,
+                  valueColor: AlwaysStoppedAnimation<Color>(progressColor),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${(pct * 100).toStringAsFixed(1)}%',
+                  style: AdminTheme.mutedBody,
+                ),
+              ],
             ),
           );
         }),
