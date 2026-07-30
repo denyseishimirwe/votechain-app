@@ -10,10 +10,9 @@ class AdminTheme {
   static const Color textPrimary = Color(0xFFF3F5F9);
   static const Color textSecondary = Color(0xFF8A93A8);
   static const Color textMuted = Color(0xFF5B6478);
-  static const Color statusLive = Color(0xFF2F7FFF);
-  static const Color statusScheduled = Color(0xFF94A3B8);
-  static const Color statusClosed = Color(0xFFF59E0B);
-  static const Color accentOrange = Color(0xFFFF9800);
+  static const Color statusLive = Color(0xFF22C55E);
+  static const Color statusScheduled = Color(0xFFF59E0B);
+  static const Color statusClosed = Color(0xFF94A3B8);
   static const Color danger = Color(0xFFEF4444);
   static const Color inputFill = Color(0xFF0D1421);
 
@@ -41,37 +40,6 @@ class AdminTheme {
 
   static const TextStyle mutedBody = TextStyle(
     fontSize: 13,
-    color: textSecondary,
-  );
-
-  static const TextStyle pageEyebrow = TextStyle(
-    fontSize: 12,
-    color: textMuted,
-    fontWeight: FontWeight.w500,
-  );
-
-  static const TextStyle pageTitle = TextStyle(
-    fontSize: 26,
-    fontWeight: FontWeight.w700,
-    color: textPrimary,
-    height: 1.2,
-  );
-
-  static const TextStyle pageSubtitle = TextStyle(
-    fontSize: 14,
-    color: textSecondary,
-    height: 1.45,
-  );
-
-  static const TextStyle sectionTitle = TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-    color: primary,
-  );
-
-  static const TextStyle fieldLabel = TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.w500,
     color: textSecondary,
   );
 }
@@ -106,108 +74,6 @@ InputDecoration adminInputDecoration({required String labelText}) {
       borderSide: const BorderSide(color: AdminTheme.primary, width: 1.2),
     ),
   );
-}
-
-InputDecoration adminFieldDecoration({String? hintText}) {
-  return InputDecoration(
-    hintText: hintText,
-    hintStyle: AdminTheme.mutedBody,
-    filled: true,
-    fillColor: AdminTheme.inputFill,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AdminTheme.inputRadius),
-      borderSide: const BorderSide(color: AdminTheme.surfaceBorder),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AdminTheme.inputRadius),
-      borderSide: const BorderSide(color: AdminTheme.surfaceBorder),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AdminTheme.inputRadius),
-      borderSide: const BorderSide(color: AdminTheme.primary, width: 1.2),
-    ),
-  );
-}
-
-class AdminSectionHeader extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final Widget? trailing;
-
-  const AdminSectionHeader({
-    super.key,
-    required this.icon,
-    required this.title,
-    this.trailing,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: AdminTheme.primary),
-        const SizedBox(width: 8),
-        Text(title, style: AdminTheme.sectionTitle),
-        if (trailing != null) ...[const Spacer(), trailing!],
-      ],
-    );
-  }
-}
-
-class AdminLabeledField extends StatelessWidget {
-  final String label;
-  final Widget child;
-
-  const AdminLabeledField({
-    super.key,
-    required this.label,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AdminTheme.fieldLabel),
-        const SizedBox(height: 8),
-        child,
-      ],
-    );
-  }
-}
-
-class AdminInfoBanner extends StatelessWidget {
-  final String message;
-
-  const AdminInfoBanner({super.key, required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AdminTheme.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AdminTheme.inputRadius),
-        border: Border.all(color: AdminTheme.primary.withValues(alpha: 0.2)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.info_outline, size: 16, color: AdminTheme.primary),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: AdminTheme.mutedBody.copyWith(fontSize: 12),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class AdminCard extends StatelessWidget {
@@ -245,7 +111,7 @@ class AdminStatusBadge extends StatelessWidget {
     final label = isLive
         ? 'LIVE'
         : isClosed
-        ? 'COMPLETED'
+        ? 'CLOSED'
         : 'SCHEDULED';
     final color = isLive
         ? AdminTheme.statusLive
