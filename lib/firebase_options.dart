@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -51,6 +48,18 @@ class DefaultFirebaseOptions {
         );
     }
   }
+
+  /// Local Chrome/dev only. Final graded demos must still use Android.
+  /// Uses the same Firebase project as Android; register a dedicated Web app
+  /// in Firebase Console if Auth/Firestore reject this config.
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyClV393LgNtIZmdeSXlI4YvqIgafd2gZ3g',
+    appId: '1:76536530234:android:2b8b7ac27fdccf20d2fc03',
+    messagingSenderId: '76536530234',
+    projectId: 'votechain-app-3ab0d',
+    authDomain: 'votechain-app-3ab0d.firebaseapp.com',
+    storageBucket: 'votechain-app-3ab0d.firebasestorage.app',
+  );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyClV393LgNtIZmdeSXlI4YvqIgafd2gZ3g',
