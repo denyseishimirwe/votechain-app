@@ -19,4 +19,5 @@ class VoteChainApp extends StatelessWidget {
       home: const AuditorHomePage(),
     );
   }
+  
 }
