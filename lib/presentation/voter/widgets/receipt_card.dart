@@ -14,21 +14,21 @@ class ReceiptCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: VoterTheme.primarySoft,
-        borderRadius: BorderRadius.circular(12),
+        color: VoterTheme.surface,
+        borderRadius: BorderRadius.circular(VoterTheme.cardRadius),
         border: Border.all(color: VoterTheme.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Your receipt', style: VoterTheme.cardTitle),
+          const Text('RECEIPT ID', style: VoterTheme.muted),
           const SizedBox(height: 8),
           Text(
             receiptHash,
             style: const TextStyle(
               fontFamily: 'monospace',
               fontSize: 12,
-              height: 1.4,
+              height: 1.45,
               color: VoterTheme.textPrimary,
             ),
           ),
@@ -44,8 +44,11 @@ class ReceiptCard extends StatelessWidget {
                   );
                 }
               },
-              icon: const Icon(Icons.copy, size: 18),
-              label: const Text('Copy'),
+              icon: const Icon(Icons.copy, size: 18, color: VoterTheme.primary),
+              label: const Text(
+                'Copy',
+                style: TextStyle(color: VoterTheme.primary),
+              ),
             ),
           ),
         ],

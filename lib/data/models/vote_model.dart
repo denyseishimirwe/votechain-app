@@ -16,7 +16,6 @@ class VoteModel {
 
   /// SHA-256 receipt shown to the voter after a successful cast.
   final String receiptHash;
-
   final DateTime timestamp;
 
   VoteModel({

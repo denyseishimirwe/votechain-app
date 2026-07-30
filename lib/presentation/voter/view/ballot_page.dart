@@ -76,6 +76,9 @@ class BallotView extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: VoterTheme.primary,
+                      ),
                       onPressed: () => context.read<BallotCubit>().loadBallot(),
                       child: const Text('Retry'),
                     ),
@@ -104,10 +107,10 @@ class BallotView extends StatelessWidget {
               children: [
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                     children: [
                       Text(election.title, style: VoterTheme.pageTitle),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 8),
                       Text(
                         alreadyVoted
                             ? 'You already voted in this election.'
@@ -118,7 +121,7 @@ class BallotView extends StatelessWidget {
                         const SizedBox(height: 12),
                         Text(election.description, style: VoterTheme.body),
                       ],
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 24),
                       const Text('Candidates', style: VoterTheme.sectionTitle),
                       const SizedBox(height: 12),
                       if (candidates.isEmpty)
@@ -145,14 +148,17 @@ class BallotView extends StatelessWidget {
                 ),
                 SafeArea(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                     child: SizedBox(
                       width: double.infinity,
                       height: 52,
                       child: FilledButton(
                         style: FilledButton.styleFrom(
                           backgroundColor: VoterTheme.primary,
-                          foregroundColor: Colors.white,
+                          foregroundColor: VoterTheme.textPrimary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
                         ),
                         onPressed: alreadyVoted || submitting
                             ? null
@@ -167,7 +173,12 @@ class BallotView extends StatelessWidget {
                                 ),
                               )
                             : Text(
-                                alreadyVoted ? 'Already voted' : 'Submit vote',
+                                alreadyVoted
+                                    ? 'Already voted'
+                                    : 'Confirm & Cast Vote',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                       ),
                     ),

@@ -70,7 +70,7 @@ void main() {
 
     expect(find.text('Alice'), findsOneWidget);
     expect(find.text('Bob'), findsOneWidget);
-    expect(find.text('Submit vote'), findsOneWidget);
+    expect(find.text('Confirm & Cast Vote'), findsOneWidget);
 
     await cubit.close();
   });

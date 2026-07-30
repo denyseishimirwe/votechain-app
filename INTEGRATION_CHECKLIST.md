@@ -11,11 +11,10 @@ each step depends on the previous one being green.
 
 ## Pre-merge prep (do before anyone merges)
 
-- [ ] All four branches pass `flutter analyze` with **No issues found** on their own.
-- [ ] `main.dart` has role-based routing wired (coordinate with Divine):
-  - Entry point is `LoginPage` (not `AdminDashboardPage`).
-  - After login, read `Users/{uid}.role` and route to the correct module.
-  - Remove the `// TODO: remove once Auth is merged` bypass in `AdminAccessCubit` and in `main.dart`.
+- [ ] All feature branches pass `flutter analyze` / tests on their own.
+- [ ] `main.dart` uses `AuthGate` as home (splash → login → role routing).
+- [ ] After login: `role == 'admin'` → Admin Dashboard; otherwise → Voter Home.
+- [ ] `AdminAccessCubit` uses the real Firestore role check (no bypass).
 - [ ] `firestore.rules` is pasted into the Firebase Console → Firestore → Rules tab and **published**.
   - Verify in the Rules Playground that a user without `role: 'admin'` cannot write to `Elections`.
 - [ ] Confirm Colombe's vote submission writes a `Votes` document with **all** of these fields:
@@ -25,7 +24,7 @@ each step depends on the previous one being green.
   - `receiptHash` (string — SHA-256 hash from the crypto helper)
   - `encryptedBallot` (string — can be same as receiptHash for the reduced scope)
   - `timestamp` (ISO-8601 string)
-
+- [ ] Auditor module (Gisa) can be merged later — not required for auth/admin/voter demo.
 ---
 
 ## Step 1 — Register a real admin user
