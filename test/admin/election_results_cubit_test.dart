@@ -25,6 +25,7 @@ void main() {
       voteId: 'v-${candidateId}_${DateTime.now().microsecondsSinceEpoch}',
       electionId: 'election-1',
       candidateId: candidateId,
+      voterId: 'voter-1',
       encryptedBallot: 'hash',
       receiptHash: 'receipt',
       timestamp: DateTime.now(),
