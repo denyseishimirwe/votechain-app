@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../../data/models/user_model.dart';
 import '../../admin/view/admin_dashboard_page.dart';
+import '../../auditor/view/auditor_home_page.dart';
 import '../../voter/view/voter_home_page.dart';
 import '../theme/auth_theme.dart';
 import '../utils/user_profile_loader.dart';
@@ -123,6 +124,8 @@ class _RoleRouterState extends State<RoleRouter> {
         switch (user.role) {
           case 'admin':
             return const AdminDashboardPage();
+          case 'auditor':
+            return const AuditorHomePage();
           default:
             return const VoterHomePage();
         }
