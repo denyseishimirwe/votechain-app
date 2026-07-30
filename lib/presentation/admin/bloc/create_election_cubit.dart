@@ -12,6 +12,7 @@ class CreateElectionCubit extends Cubit<CreateElectionState> {
     required DateTime startDate,
     required DateTime endDate,
     required List<String> candidateNames,
+    String ballotType = 'single',
   }) async {
     if (title.trim().isEmpty) {
       emit(CreateElectionFailure('Title cannot be empty'));
@@ -36,7 +37,7 @@ class CreateElectionCubit extends Cubit<CreateElectionState> {
             'startDate': startDate.toIso8601String(),
             'endDate': endDate.toIso8601String(),
             'status': 'live',
-            'ballotType': 'single',
+            'ballotType': ballotType,
             'createdByAdminId': adminId,
           });
 
