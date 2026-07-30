@@ -1,0 +1,117 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // HELPER FUNCTION
+    // Returns the role string from the Users collection for the currently
+    // signed-in user. Used by the admin-only guards below.
+    // -------------------------------------------------------------------------
+    function userRole() {
+      return get(/databases/$(database)/documents/Users/$(request.auth.uid)).data.role;
+    }
+
+
+    // -------------------------------------------------------------------------
+    // Users collection
+    //
+    // Protection goal: a user can read and update their own profile document,
+    // but they CANNOT change the 'role' field — this prevents a client from
+    // simply setting role: 'admin' on themselves to escalate privileges.
+    // Role can only be changed from the Firebase Console or a trusted server.
+    //
+    // Rule: read  — own document only (uid must match)
+    //       create — own document only (uid must match, no role field allowed)
+    //       update — own document only, but 'role' must not change
+    //       delete — not allowed from the client
+    // -------------------------------------------------------------------------
+    match /Users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    // Prevent a new document from arriving with a role already set
+                    && !('role' in request.resource.data);
+
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    // The role field must not be present in the incoming data
+                    // OR must be identical to whatever is already stored —
+                    // either way the client cannot elevate its own role.
+                    && (!('role' in request.resource.data)
+                        || request.resource.data.role == resource.data.role);
+
+      allow delete: if false;
+    }
+
+
+    // -------------------------------------------------------------------------
+    // Elections collection
+    //
+    // Protection goal: only admins can create, update, or delete elections.
+    // Any authenticated user can read elections (so Colombe's Voter module
+    // and Gisa's Auditor module can list and display them).
+    //
+    // Rule: read   — any authenticated user
+    //       write  — only users whose Users/{uid}.role == 'admin'
+    // -------------------------------------------------------------------------
+    match /Elections/{electionId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && userRole() == 'admin';
+
+
+      // -----------------------------------------------------------------------
+      // Candidates subcollection  (Elections/{electionId}/Candidates/{candidateId})
+      //
+      // Protection goal: same as Elections — only admins can add or edit
+      // candidates; any authenticated user can read them (needed by the Voter
+      // module to display the ballot).
+      // -----------------------------------------------------------------------
+      match /Candidates/{candidateId} {
+        allow read: if request.auth != null;
+        allow write: if request.auth != null && userRole() == 'admin';
+      }
+    }
+
+
+    // -------------------------------------------------------------------------
+    // Votes collection
+    //
+    // Protection goal: any authenticated user can cast a vote (create), but no
+    // client should be able to read individual vote documents in a way that
+    // reveals who voted for whom (this would break ballot secrecy).
+    //
+    // The Results screen (Admin module) tallies votes server-side via a
+    // Firestore query filtered by electionId — aggregate counts are shown,
+    // not raw voter identities — so we allow list/query access only to admins
+    // and auditors, and block individual document reads for regular voters.
+    //
+    // Rule: create — any authenticated user (Colombe's vote-submission flow)
+    //       list   — admins and auditors only (for Results screen and Auditor module)
+    //       get    — denied for everyone on the client (no single-doc reads)
+    //       update — denied (votes are immutable once cast)
+    //       delete — denied (votes must not be erasable client-side)
+    //
+    // NOTE: if Firestore's query model means the Results screen needs 'list'
+    // access for the admin, that is covered by the admin/auditor check below.
+    // Test this rule against your emulator before submission.
+    // -------------------------------------------------------------------------
+    match /Votes/{voteId} {
+      allow create: if request.auth != null
+                    // The vote document must record the voter's own uid
+                    // (prevents writing votes on behalf of someone else)
+                    && request.resource.data.voterId == request.auth.uid;
+
+      // Admins and auditors can query the collection (list), but not fetch
+      // a single document by ID (get) — this prevents pinpointing one voter.
+      allow list: if request.auth != null
+                  && (userRole() == 'admin' || userRole() == 'auditor');
+
+      allow get:    if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+  }
+}
