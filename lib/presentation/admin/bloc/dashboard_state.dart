@@ -14,11 +14,29 @@ class DashboardLoading extends DashboardState {
 
 class DashboardLoaded extends DashboardState {
   final List<ElectionModel> elections;
+  final int votesCast;
+  final int activeElections;
+  final int? totalVoters;
 
-  const DashboardLoaded({required this.elections});
+  const DashboardLoaded({
+    required this.elections,
+    required this.votesCast,
+    required this.activeElections,
+    this.totalVoters,
+  });
+
+  double? get turnoutPercent {
+    if (totalVoters == null || totalVoters! <= 0) return null;
+    return (votesCast / totalVoters!) * 100;
+  }
 
   @override
-  List<Object?> get props => [elections];
+  List<Object?> get props => [
+    elections,
+    votesCast,
+    activeElections,
+    totalVoters,
+  ];
 }
 
 class DashboardError extends DashboardState {
