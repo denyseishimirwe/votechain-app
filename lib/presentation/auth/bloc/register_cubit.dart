@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../utils/user_profile_loader.dart';
 import 'register_state.dart';
 
 typedef CreateUserFn =
@@ -94,9 +95,20 @@ class RegisterCubit extends Cubit<RegisterState> {
       }
 
       final createUserDocFn = createUserDoc;
+      final authUser =
+          credential.user ?? (_auth ?? FirebaseAuth.instance).currentUser;
       if (createUserDocFn != null) {
         await createUserDocFn(
           uid: uid,
+          fullName: fullName.trim(),
+          email: email.trim(),
+        );
+      } else if (authUser != null) {
+        await UserProfileLoader(
+          auth: _auth,
+          firestore: _firestore,
+        ).ensureProfileExists(
+          authUser,
           fullName: fullName.trim(),
           email: email.trim(),
         );
@@ -110,6 +122,14 @@ class RegisterCubit extends Cubit<RegisterState> {
       emit(const RegisterSuccess());
     } on FirebaseAuthException catch (e) {
       emit(RegisterFailure(_mapAuthError(e)));
+    } on FirebaseException catch (e) {
+      emit(
+        RegisterFailure(
+          e.code == 'permission-denied'
+              ? 'Could not save your profile. Check Firestore rules and try again.'
+              : e.message ?? e.toString(),
+        ),
+      );
     } catch (e) {
       emit(RegisterFailure(e.toString()));
     }

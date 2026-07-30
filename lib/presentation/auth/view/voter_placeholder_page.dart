@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../theme/auth_theme.dart';
 
@@ -12,6 +13,13 @@ class VoterPlaceholderPage extends StatelessWidget {
         backgroundColor: AuthTheme.background,
         title: const Text('VoteChain'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Sign out',
+            onPressed: () => FirebaseAuth.instance.signOut(),
+          ),
+        ],
       ),
       body: const Center(
         child: Padding(

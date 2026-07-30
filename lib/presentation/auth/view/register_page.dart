@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/register_cubit.dart';
 import '../bloc/register_state.dart';
 import '../theme/auth_theme.dart';
-import 'login_page.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -39,7 +38,8 @@ class _RegisterPageState extends State<RegisterPage> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Account created successfully')),
                 );
-                Navigator.pop(context);
+                // Signed in after register — return to AuthGate for role routing.
+                Navigator.of(context).popUntil((route) => route.isFirst);
               }
               if (state is RegisterFailure) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -170,10 +170,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     const SizedBox(height: 16),
                     Center(
                       child: TextButton(
-                        onPressed: () => Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(builder: (_) => const LoginPage()),
-                        ),
+                        onPressed: () => Navigator.pop(context),
                         child: Text.rich(
                           TextSpan(
                             text: 'Already have an account? ',

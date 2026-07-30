@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -13,29 +12,20 @@ typedef SignInWithEmailFn =
 
 typedef SignInWithGoogleFn = Future<UserCredential> Function();
 
-typedef EnsureUserDocFn =
-    Future<void> Function({
-      required String uid,
-      required String fullName,
-      required String email,
-    });
-
 class LoginCubit extends Cubit<LoginState> {
   LoginCubit({
-    this._auth,
-    this._firestore,
-    this._googleSignIn,
+    FirebaseAuth? auth,
+    GoogleSignIn? googleSignIn,
     this.signInWithEmail,
     this.signInWithGoogle,
-    this.ensureUserDoc,
-  }) : super(const LoginInitial());
+  }) : _auth = auth,
+       _googleSignIn = googleSignIn,
+       super(const LoginInitial());
 
   final FirebaseAuth? _auth;
-  final FirebaseFirestore? _firestore;
   final GoogleSignIn? _googleSignIn;
   final SignInWithEmailFn? signInWithEmail;
   final SignInWithGoogleFn? signInWithGoogle;
-  final EnsureUserDocFn? ensureUserDoc;
 
   Future<void> loginWithEmail({
     required String email,
@@ -66,6 +56,8 @@ class LoginCubit extends Cubit<LoginState> {
           password: password,
         );
       }
+
+      // Profile loading happens in RoleRouter — login is Auth-only.
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e) {
       emit(LoginFailure(_mapAuthError(e)));
@@ -89,17 +81,7 @@ class LoginCubit extends Cubit<LoginState> {
         return;
       }
 
-      final ensureUserDocFn = ensureUserDoc;
-      if (ensureUserDocFn != null) {
-        await ensureUserDocFn(
-          uid: user.uid,
-          fullName: user.displayName ?? '',
-          email: user.email ?? '',
-        );
-      } else {
-        await _ensureGoogleUserDoc(user);
-      }
-
+      // Profile loading happens in RoleRouter — login is Auth-only.
       emit(const LoginSuccess());
     } on FirebaseAuthException catch (e) {
       emit(LoginFailure(_mapAuthError(e)));
@@ -125,19 +107,6 @@ class LoginCubit extends Cubit<LoginState> {
     );
 
     return (_auth ?? FirebaseAuth.instance).signInWithCredential(credential);
-  }
-
-  Future<void> _ensureGoogleUserDoc(User user) async {
-    final docRef = (_firestore ?? FirebaseFirestore.instance)
-        .collection('Users')
-        .doc(user.uid);
-    final doc = await docRef.get();
-    if (doc.exists) return;
-
-    await docRef.set({
-      'fullName': user.displayName ?? '',
-      'email': user.email ?? '',
-    });
   }
 
   String _mapAuthError(FirebaseAuthException e) {

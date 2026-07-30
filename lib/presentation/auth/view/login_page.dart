@@ -33,6 +33,10 @@ class _LoginPageState extends State<LoginPage> {
         body: SafeArea(
           child: BlocConsumer<LoginCubit, LoginState>(
             listener: (context, state) {
+              if (state is LoginSuccess) {
+                // Pop back to AuthGate; it will show RoleRouter for the session.
+                Navigator.of(context).pop();
+              }
               if (state is LoginFailure) {
                 ScaffoldMessenger.of(
                   context,

@@ -61,7 +61,9 @@ class SplashPage extends StatelessWidget {
               AuthPrimaryButton(
                 trailingIcon: Icons.arrow_forward,
                 onPressed: () {
-                  Navigator.pushReplacement(
+                  // Keep AuthGate on the stack so authStateChanges can route
+                  // after sign-in (pushReplacement removed the gate).
+                  Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const LoginPage()),
                   );
