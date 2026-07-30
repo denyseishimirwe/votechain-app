@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'presentation/admin/view/admin_dashboard_page.dart';
+import 'presentation/auth/theme/auth_theme.dart';
+import 'presentation/auth/view/auth_gate.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,11 +19,14 @@ class MyApp extends StatelessWidget {
       title: 'VoteChain',
       theme: ThemeData(
         brightness: Brightness.dark,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2F7FFF)),
+        scaffoldBackgroundColor: AuthTheme.background,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AuthTheme.primary,
+          brightness: Brightness.dark,
+        ),
         useMaterial3: true,
       ),
-      // Keep admin entry while integrating voter branch on feature/admin.
-      home: const AdminDashboardPage(),
+      home: const AuthGate(),
     );
   }
 }
