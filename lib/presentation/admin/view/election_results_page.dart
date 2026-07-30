@@ -223,7 +223,68 @@ class _ResultsList extends StatelessWidget {
           'Total votes: ${state.totalVotes}',
           style: AdminTheme.body.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
+        const Text('Vote Breakdown', style: AdminTheme.sectionLabel),
+        const SizedBox(height: 12),
+        if (state.results.isNotEmpty && topVoteCount > 0) ...[
+          AdminCard(
+            margin: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('LEADING', style: AdminTheme.sectionLabel),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundColor: AdminTheme.primary.withValues(
+                        alpha: 0.2,
+                      ),
+                      child: Text(
+                        state.results.first.candidate.name.isNotEmpty
+                            ? state.results.first.candidate.name[0]
+                                  .toUpperCase()
+                            : '?',
+                        style: const TextStyle(
+                          color: AdminTheme.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            state.results.first.candidate.name,
+                            style: AdminTheme.cardTitle,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${(state.results.first.percentage(state.totalVotes) * 100).toStringAsFixed(1)}% · ${state.results.first.voteCount} votes',
+                            style: AdminTheme.mutedBody,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: state.results.first.percentage(state.totalVotes),
+                    minHeight: 8,
+                    backgroundColor: AdminTheme.surfaceAlt,
+                    color: AdminTheme.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         ...state.results.asMap().entries.map((entry) {
           final index = entry.key;
           final r = entry.value;

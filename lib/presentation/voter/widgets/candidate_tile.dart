@@ -22,30 +22,36 @@ class CandidateTile extends StatelessWidget {
     return Opacity(
       opacity: enabled ? 1 : 0.55,
       child: Material(
-        color: selected ? VoterTheme.primarySoft : VoterTheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        color: selected
+            ? VoterTheme.primary.withValues(alpha: 0.12)
+            : VoterTheme.surface,
+        borderRadius: BorderRadius.circular(VoterTheme.cardRadius),
         child: InkWell(
           onTap: enabled ? onTap : null,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(VoterTheme.cardRadius),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(VoterTheme.cardRadius),
               border: Border.all(
                 color: selected ? VoterTheme.primary : VoterTheme.border,
-                width: selected ? 2 : 1,
+                width: selected ? 1.5 : 1,
               ),
             ),
             child: Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: VoterTheme.primary,
+                  radius: 22,
+                  backgroundColor: VoterTheme.surfaceAlt,
                   child: Text(
                     candidate.name.isNotEmpty
                         ? candidate.name[0].toUpperCase()
                         : '?',
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(
+                      color: VoterTheme.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
