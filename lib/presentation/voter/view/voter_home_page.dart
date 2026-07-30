@@ -7,6 +7,7 @@ import '../bloc/voter_home_cubit.dart';
 import '../bloc/voter_home_state.dart';
 import '../theme/voter_theme.dart';
 import 'ballot_page.dart';
+import 'qr_pass_page.dart';
 
 class VoterHomePage extends StatelessWidget {
   const VoterHomePage({super.key});
@@ -63,6 +64,20 @@ class VoterHomeView extends StatelessWidget {
                       const SizedBox(width: 8),
                       const Text('VoteChain', style: VoterTheme.cardTitle),
                       const Spacer(),
+                      IconButton(
+                        tooltip: 'Voter ID Pass',
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const QrPassPage(),
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.qr_code_2,
+                          color: VoterTheme.textSecondary,
+                        ),
+                      ),
                       IconButton(
                         tooltip: 'Refresh',
                         onPressed: () =>

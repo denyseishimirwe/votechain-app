@@ -5,6 +5,7 @@ import '../bloc/ballot_cubit.dart';
 import '../bloc/ballot_state.dart';
 import '../theme/voter_theme.dart';
 import '../widgets/candidate_tile.dart';
+import 'face_verification_page.dart';
 import 'vote_confirmation_page.dart';
 
 class BallotPage extends StatelessWidget {
@@ -162,7 +163,30 @@ class BallotView extends StatelessWidget {
                         ),
                         onPressed: alreadyVoted || submitting
                             ? null
-                            : () => context.read<BallotCubit>().submitVote(),
+                            : () async {
+                                final selected = selectedId;
+                                if (selected == null || selected.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Select a candidate before submitting.',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                final verified = await Navigator.of(context)
+                                    .push<bool>(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const FaceVerificationPage(),
+                                      ),
+                                    );
+                                if (verified == true && context.mounted) {
+                                  context.read<BallotCubit>().submitVote();
+                                }
+                              },
                         child: submitting
                             ? const SizedBox(
                                 width: 22,
@@ -175,7 +199,7 @@ class BallotView extends StatelessWidget {
                             : Text(
                                 alreadyVoted
                                     ? 'Already voted'
-                                    : 'Confirm & Cast Vote',
+                                    : 'Continue to verification',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                 ),
