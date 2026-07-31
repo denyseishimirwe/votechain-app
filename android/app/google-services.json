@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "76536530234-4uph0q5k3cs3aspvho806cejrv40es36.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.votechain.votechain",
+            "certificate_hash": "2bf868fc069c80480ded0bf468b67bb5f5182446"
+          }
+        },
+        {
           "client_id": "76536530234-r296lql2n5hs7131idv1qmfn2jg3hi5o.apps.googleusercontent.com",
           "client_type": 3
         }

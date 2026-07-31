@@ -86,12 +86,41 @@ class LoginCubit extends Cubit<LoginState> {
     } on FirebaseAuthException catch (e) {
       emit(LoginFailure(_mapAuthError(e)));
     } catch (e) {
-      emit(LoginFailure(e.toString()));
+      final raw = e.toString();
+      if (raw.contains('ApiException: 10') || raw.contains('DEVELOPER_ERROR')) {
+        emit(
+          const LoginFailure(
+            'Google Sign-In is misconfigured. Add this app\'s SHA-1 in '
+            'Firebase Console → Project settings → Your apps → Android, '
+            'then re-download google-services.json and rebuild.',
+          ),
+        );
+        return;
+      }
+      if (raw.contains('ApiException: 12500')) {
+        emit(
+          const LoginFailure(
+            'Google Sign-In failed on this device. Try another Google account '
+            'or update Google Play services.',
+          ),
+        );
+        return;
+      }
+      emit(LoginFailure(raw));
     }
   }
 
   Future<UserCredential> _signInWithGoogleDefault() async {
-    final googleSignIn = _googleSignIn ?? GoogleSignIn();
+    // serverClientId = Web client ID from google-services.json (client_type: 3).
+    // Required so Google returns an idToken that Firebase Auth can accept.
+    final googleSignIn =
+        _googleSignIn ??
+        GoogleSignIn(
+          scopes: const ['email', 'profile'],
+          serverClientId:
+              '76536530234-r296lql2n5hs7131idv1qmfn2jg3hi5o.apps.googleusercontent.com',
+        );
+
     final googleUser = await googleSignIn.signIn();
     if (googleUser == null) {
       throw FirebaseAuthException(
@@ -101,6 +130,16 @@ class LoginCubit extends Cubit<LoginState> {
     }
 
     final googleAuth = await googleUser.authentication;
+    if (googleAuth.idToken == null) {
+      throw FirebaseAuthException(
+        code: 'missing-id-token',
+        message:
+            'Google did not return an ID token. Add the Android SHA-1 '
+            'fingerprint in Firebase Console, re-download google-services.json, '
+            'and enable the Google provider under Authentication.',
+      );
+    }
+
     final credential = GoogleAuthProvider.credential(
       accessToken: googleAuth.accessToken,
       idToken: googleAuth.idToken,
@@ -122,6 +161,11 @@ class LoginCubit extends Cubit<LoginState> {
         return 'This account has been disabled';
       case 'google-sign-in-cancelled':
         return 'Google sign-in was cancelled';
+      case 'missing-id-token':
+        return e.message ??
+            'Google sign-in is not configured for this Android build.';
+      case 'account-exists-with-different-credential':
+        return 'An account already exists with this email using another sign-in method.';
       default:
         return e.message ?? 'Login failed. Please try again.';
     }
