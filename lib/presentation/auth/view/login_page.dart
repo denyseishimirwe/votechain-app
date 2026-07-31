@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/services/preferences_service.dart';
 import '../bloc/login_cubit.dart';
 import '../bloc/login_state.dart';
 import '../theme/auth_theme.dart';
@@ -16,6 +17,34 @@ class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _rememberEmail = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPrefs();
+  }
+
+  Future<void> _loadPrefs() async {
+    final prefs = PreferencesService.instance;
+    final remember = await prefs.getRememberEmail();
+    final email = await prefs.getSavedEmail();
+    if (!mounted) return;
+    setState(() {
+      _rememberEmail = remember;
+      if (remember && email != null && email.isNotEmpty) {
+        _emailController.text = email;
+      }
+    });
+  }
+
+  Future<void> _persistEmailPreference() async {
+    final prefs = PreferencesService.instance;
+    await prefs.setRememberEmail(_rememberEmail);
+    if (_rememberEmail) {
+      await prefs.setSavedEmail(_emailController.text.trim());
+    }
+  }
 
   @override
   void dispose() {
@@ -117,6 +146,19 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      value: _rememberEmail,
+                      activeColor: AuthTheme.primary,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: const Text(
+                        'Remember email on this device',
+                        style: AuthTheme.subtitle,
+                      ),
+                      onChanged: (v) =>
+                          setState(() => _rememberEmail = v ?? false),
+                    ),
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
@@ -138,7 +180,9 @@ class _LoginPageState extends State<LoginPage> {
                         ? const Center(child: CircularProgressIndicator())
                         : AuthPrimaryButton(
                             trailingIcon: Icons.login,
-                            onPressed: () {
+                            onPressed: () async {
+                              await _persistEmailPreference();
+                              if (!context.mounted) return;
                               context.read<LoginCubit>().loginWithEmail(
                                 email: _emailController.text,
                                 password: _passwordController.text,
