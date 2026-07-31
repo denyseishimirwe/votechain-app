@@ -43,6 +43,16 @@ class ElectionResultsCubit extends Cubit<ElectionResultsState> {
           .get();
       final status = electionDoc.data()?['status'] ?? 'live';
 
+      int? totalEligible;
+      try {
+        final usersSnap = await FirebaseFirestore.instance
+            .collection('Users')
+            .get();
+        totalEligible = usersSnap.docs.length;
+      } catch (_) {
+        totalEligible = null;
+      }
+
       final tally = tallyVotes(votes, candidates);
 
       emit(
@@ -50,6 +60,7 @@ class ElectionResultsCubit extends Cubit<ElectionResultsState> {
           results: tally,
           totalVotes: votes.length,
           electionStatus: status,
+          totalEligibleVoters: totalEligible,
         ),
       );
     } catch (e) {

@@ -45,22 +45,147 @@ class _DashboardViewState extends State<_DashboardView> {
     }
   }
 
-  void _onNavTap(int index) {
-    if (index == _navIndex) return;
+  Future<void> _openResultsPicker() async {
+    final dashState = context.read<DashboardCubit>().state;
+    if (dashState is! DashboardLoaded || dashState.elections.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No elections yet. Create one from Home or Vote.'),
+        ),
+      );
+      return;
+    }
 
+    final elections = dashState.elections;
+    final selected = await showModalBottomSheet<ElectionModel>(
+      context: context,
+      backgroundColor: AdminTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: Text('Select election', style: AdminTheme.cardTitle),
+              ),
+              ...elections.map(
+                (e) => ListTile(
+                  title: Text(e.title, style: AdminTheme.body),
+                  subtitle: Text(
+                    e.status,
+                    style: AdminTheme.mutedBody.copyWith(fontSize: 12),
+                  ),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: AdminTheme.textSecondary,
+                  ),
+                  onTap: () => Navigator.pop(ctx, e),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (selected == null || !mounted) return;
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ElectionResultsPage(
+          electionId: selected.electionId,
+          electionTitle: selected.title,
+        ),
+      ),
+    );
+  }
+
+  void _openProfile() {
+    final user = FirebaseAuth.instance.currentUser;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AdminTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Admin profile', style: AdminTheme.cardTitle),
+                const SizedBox(height: 16),
+                Text(
+                  user?.displayName?.isNotEmpty == true
+                      ? user!.displayName!
+                      : 'Admin',
+                  style: AdminTheme.body,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  user?.email ?? 'No email',
+                  style: AdminTheme.mutedBody,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Role: admin',
+                  style: AdminTheme.mutedBody.copyWith(fontSize: 12),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: AdminPrimaryButton(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      FirebaseAuth.instance.signOut();
+                    },
+                    child: const Text('Sign out'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _onNavTap(int index) {
     if (index == 0) {
       setState(() => _navIndex = 0);
       return;
     }
 
-    if (index == 3) {
-      FirebaseAuth.instance.signOut();
+    if (index == 1) {
+      setState(() => _navIndex = 1);
+      _openCreateElection().then((_) {
+        if (mounted) setState(() => _navIndex = 0);
+      });
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('This section is coming soon')),
-    );
+    if (index == 2) {
+      setState(() => _navIndex = 2);
+      _openResultsPicker().then((_) {
+        if (mounted) setState(() => _navIndex = 0);
+      });
+      return;
+    }
+
+    if (index == 3) {
+      setState(() => _navIndex = 3);
+      _openProfile();
+      setState(() => _navIndex = 0);
+    }
   }
 
   @override

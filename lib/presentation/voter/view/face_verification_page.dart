@@ -1,61 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:local_auth/local_auth.dart';
 
 import '../theme/voter_theme.dart';
 
-/// Figma Face Verification screen — uses device biometrics when available,
-/// otherwise a confirm button (emulator / unsupported devices).
-class FaceVerificationPage extends StatefulWidget {
+/// Demo Face Verification screen — Continue always succeeds.
+/// Real biometrics can be wired later for the presentation explanation.
+class FaceVerificationPage extends StatelessWidget {
   const FaceVerificationPage({super.key});
-
-  @override
-  State<FaceVerificationPage> createState() => _FaceVerificationPageState();
-}
-
-class _FaceVerificationPageState extends State<FaceVerificationPage> {
-  final _auth = LocalAuthentication();
-  bool _busy = false;
-  String? _message;
-
-  Future<void> _confirmIdentity() async {
-    setState(() {
-      _busy = true;
-      _message = null;
-    });
-
-    try {
-      final canCheck = await _auth.canCheckBiometrics;
-      final isSupported = await _auth.isDeviceSupported();
-
-      if (canCheck || isSupported) {
-        final ok = await _auth.authenticate(
-          localizedReason:
-              'Confirm your identity to cast your VoteChain ballot',
-          options: const AuthenticationOptions(
-            biometricOnly: false,
-            stickyAuth: true,
-          ),
-        );
-        if (!mounted) return;
-        if (ok) {
-          Navigator.of(context).pop(true);
-          return;
-        }
-        setState(() => _message = 'Authentication cancelled. Try again.');
-      } else {
-        // Emulator / no biometrics — allow demo confirm.
-        if (!mounted) return;
-        Navigator.of(context).pop(true);
-      }
-    } on PlatformException catch (e) {
-      setState(() => _message = e.message ?? 'Biometric check failed');
-    } catch (e) {
-      setState(() => _message = e.toString());
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -107,14 +57,6 @@ class _FaceVerificationPageState extends State<FaceVerificationPage> {
               style: VoterTheme.body,
               textAlign: TextAlign.center,
             ),
-            if (_message != null) ...[
-              const SizedBox(height: 16),
-              Text(
-                _message!,
-                style: const TextStyle(color: VoterTheme.danger, fontSize: 13),
-                textAlign: TextAlign.center,
-              ),
-            ],
             const Spacer(flex: 2),
             SizedBox(
               width: double.infinity,
@@ -127,25 +69,16 @@ class _FaceVerificationPageState extends State<FaceVerificationPage> {
                     borderRadius: BorderRadius.circular(30),
                   ),
                 ),
-                onPressed: _busy ? null : _confirmIdentity,
-                child: _busy
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text(
-                        'Confirm Identity & Cast Vote',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text(
+                  'Continue',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
             ),
             const SizedBox(height: 8),
             TextButton(
-              onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+              onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Cancel', style: VoterTheme.body),
             ),
           ],

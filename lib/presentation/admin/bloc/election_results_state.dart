@@ -16,15 +16,27 @@ class ElectionResultsLoaded extends ElectionResultsState {
   final List<CandidateResult> results;
   final int totalVotes;
   final String electionStatus;
+  final int? totalEligibleVoters;
 
   const ElectionResultsLoaded({
     required this.results,
     required this.totalVotes,
     required this.electionStatus,
+    this.totalEligibleVoters,
   });
 
+  double? get participationPercent {
+    if (totalEligibleVoters == null || totalEligibleVoters! <= 0) return null;
+    return (totalVotes / totalEligibleVoters!) * 100;
+  }
+
   @override
-  List<Object?> get props => [results, totalVotes, electionStatus];
+  List<Object?> get props => [
+    results,
+    totalVotes,
+    electionStatus,
+    totalEligibleVoters,
+  ];
 }
 
 class ElectionResultsError extends ElectionResultsState {
