@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/services/preferences_service.dart';
 import '../../../data/models/election_model.dart';
 import '../bloc/voter_home_cubit.dart';
 import '../bloc/voter_home_state.dart';
@@ -22,8 +23,125 @@ class VoterHomePage extends StatelessWidget {
 }
 
 /// Exposed for widget tests — body without creating a new Cubit.
-class VoterHomeView extends StatelessWidget {
+class VoterHomeView extends StatefulWidget {
   const VoterHomeView({super.key});
+
+  @override
+  State<VoterHomeView> createState() => _VoterHomeViewState();
+}
+
+class _VoterHomeViewState extends State<VoterHomeView> {
+  String? _lastReceipt;
+  bool _compactHome = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLocalPrefs();
+  }
+
+  Future<void> _loadLocalPrefs() async {
+    final prefs = PreferencesService.instance;
+    final receipt = await prefs.getLastReceiptHash();
+    final compact = await prefs.getCompactHome();
+    if (!mounted) return;
+    setState(() {
+      _lastReceipt = receipt;
+      _compactHome = compact;
+    });
+  }
+
+  Future<void> _openPreferences() async {
+    final prefs = PreferencesService.instance;
+    var remember = await prefs.getRememberEmail();
+    var saveReceipts = await prefs.getSaveReceiptsLocally();
+    var compact = await prefs.getCompactHome();
+
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: VoterTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Voter preferences', style: VoterTheme.cardTitle),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Saved on this device with SharedPreferences.',
+                      style: VoterTheme.body,
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Remember email',
+                        style: VoterTheme.cardTitle,
+                      ),
+                      subtitle: const Text(
+                        'Prefill login email after restart',
+                        style: VoterTheme.muted,
+                      ),
+                      value: remember,
+                      activeThumbColor: VoterTheme.primary,
+                      onChanged: (v) async {
+                        await prefs.setRememberEmail(v);
+                        setModalState(() => remember = v);
+                      },
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Save receipts locally',
+                        style: VoterTheme.cardTitle,
+                      ),
+                      subtitle: const Text(
+                        'Keep last receipt hash on device',
+                        style: VoterTheme.muted,
+                      ),
+                      value: saveReceipts,
+                      activeThumbColor: VoterTheme.primary,
+                      onChanged: (v) async {
+                        await prefs.setSaveReceiptsLocally(v);
+                        setModalState(() => saveReceipts = v);
+                      },
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Compact election list',
+                        style: VoterTheme.cardTitle,
+                      ),
+                      subtitle: const Text(
+                        'Tighter spacing on home',
+                        style: VoterTheme.muted,
+                      ),
+                      value: compact,
+                      activeThumbColor: VoterTheme.primary,
+                      onChanged: (v) async {
+                        await prefs.setCompactHome(v);
+                        setModalState(() => compact = v);
+                        setState(() => _compactHome = v);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    await _loadLocalPrefs();
+  }
 
   String get _greetingName {
     final user = FirebaseAuth.instance.currentUser;
@@ -64,6 +182,14 @@ class VoterHomeView extends StatelessWidget {
                       const SizedBox(width: 8),
                       const Text('VoteChain', style: VoterTheme.cardTitle),
                       const Spacer(),
+                      IconButton(
+                        tooltip: 'Preferences',
+                        onPressed: _openPreferences,
+                        icon: const Icon(
+                          Icons.settings_outlined,
+                          color: VoterTheme.textSecondary,
+                        ),
+                      ),
                       IconButton(
                         tooltip: 'Voter ID Pass',
                         onPressed: () {
@@ -150,6 +276,7 @@ class VoterHomeView extends StatelessWidget {
     }
 
     if (state is VoterHomeLoaded) {
+      final spacing = _compactHome ? 8.0 : 12.0;
       return RefreshIndicator(
         color: VoterTheme.primary,
         onRefresh: () => context.read<VoterHomeCubit>().loadElections(),
@@ -163,9 +290,36 @@ class VoterHomeView extends StatelessWidget {
               'Cast your secure ballot in live campus elections.',
               style: VoterTheme.body,
             ),
+            if (_lastReceipt != null && _lastReceipt!.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: VoterTheme.surface,
+                  borderRadius: BorderRadius.circular(VoterTheme.cardRadius),
+                  border: Border.all(color: VoterTheme.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('LAST SAVED RECEIPT', style: VoterTheme.muted),
+                    const SizedBox(height: 6),
+                    Text(
+                      _lastReceipt!,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                        color: VoterTheme.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 24),
             const Text('Available Elections', style: VoterTheme.sectionTitle),
-            const SizedBox(height: 12),
+            SizedBox(height: spacing),
             if (state.elections.isEmpty)
               Container(
                 padding: const EdgeInsets.all(20),
@@ -178,14 +332,14 @@ class VoterHomeView extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.how_to_vote_outlined,
-                      size: 48,
+                      size: 40,
                       color: VoterTheme.textMuted,
                     ),
                     SizedBox(height: 12),
-                    Text('No live elections', style: VoterTheme.cardTitle),
-                    SizedBox(height: 8),
+                    Text('No elections yet', style: VoterTheme.cardTitle),
+                    SizedBox(height: 6),
                     Text(
-                      'When an admin publishes an election, it will show up here.',
+                      'When an admin publishes a live election, it will appear here.',
                       style: VoterTheme.body,
                       textAlign: TextAlign.center,
                     ),
@@ -195,12 +349,13 @@ class VoterHomeView extends StatelessWidget {
             else
               ...state.elections.map(
                 (election) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: spacing),
                   child: _ElectionCard(
                     election: election,
                     alreadyVoted: state.votedElectionIds.contains(
                       election.electionId,
                     ),
+                    compact: _compactHome,
                   ),
                 ),
               ),
@@ -214,10 +369,15 @@ class VoterHomeView extends StatelessWidget {
 }
 
 class _ElectionCard extends StatelessWidget {
-  const _ElectionCard({required this.election, required this.alreadyVoted});
+  const _ElectionCard({
+    required this.election,
+    required this.alreadyVoted,
+    this.compact = false,
+  });
 
   final ElectionModel election;
   final bool alreadyVoted;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +398,7 @@ class _ElectionCard extends StatelessWidget {
         },
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(compact ? 12 : 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(VoterTheme.cardRadius),
             border: Border.all(color: VoterTheme.border),
@@ -277,7 +437,7 @@ class _ElectionCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (election.description.isNotEmpty) ...[
+              if (!compact && election.description.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
                   election.description,
@@ -286,12 +446,12 @@ class _ElectionCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
-              const SizedBox(height: 12),
+              SizedBox(height: compact ? 8 : 12),
               Text(
                 'Ends ${_formatDate(election.endDate)}',
                 style: VoterTheme.muted,
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: compact ? 10 : 14),
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton(
