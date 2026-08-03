@@ -37,4 +37,8 @@
 
 ## Team Contributions
 
-(placeholder)
+ - Ishmirwe Denyse
+ - Ikirezi Divine
+ - IGIHOZO Colombe
+ - Gisanura Davinci
+ - Natanaella
